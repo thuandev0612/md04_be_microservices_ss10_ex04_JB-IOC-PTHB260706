@@ -1,0 +1,24 @@
+Bài 4 Session 10 – Kiểm tra hai Consumer nhận cùng một đơn hàng
+
+POST http://localhost:8080/api/v1/pharmacy/checkout
+{"medicineId":1,"quantity":2}
+
+Thanh toán thành công
+Mã đơn d87b8c1c-ca6c-44f3-b0f2-4a9d87f2069d
+Topic medicine-stock-events, partition 0, offset 3
+
+Log của inventory-service
+Thêm mới đơn hàng thành công! Mã đơn d87b8c1c-ca6c-44f3-b0f2-4a9d87f2069d, mã thuốc 1, số lượng 2
+
+Log của notification-service
+Hóa đơn cho đơn hàng d87b8c1c-ca6c-44f3-b0f2-4a9d87f2069d đã được gửi tới khách hàng
+
+Kiểm tra PostgreSQL
+Số đơn hàng tăng từ 3 lên 4. Tồn kho thuốc mã 1 giảm từ 90 xuống 88.
+id | medicine_id | quantity | total_amount
+d87b8c1c-ca6c-44f3-b0f2-4a9d87f2069d | 1 | 2 | 20000.00
+
+Kafka CLI sau khi xử lý sự kiện
+GROUP   TOPIC   PARTITION   CURRENT-OFFSET   LOG-END-OFFSET   LAG
+inventory-service-group   medicine-stock-events   0   4   4   0
+notification-service-group   medicine-stock-events   0   4   4   0

@@ -1,0 +1,2 @@
+rootProject.name = 'baitap4session10'
+include 'pharmacy-service', 'inventory-service', 'notification-service'

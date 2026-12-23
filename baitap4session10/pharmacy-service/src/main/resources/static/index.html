@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Thanh toán đơn thuốc</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+            background: #edf5f1; font: 16px/1.5 system-ui, sans-serif; color: #143d32; }
+        main { width: min(440px, 92vw); padding: 32px; background: white;
+            border: 1px solid #d3e5dc; border-radius: 20px; box-shadow: 0 12px 36px #17392e0c; }
+        header { display: flex; gap: 10px; align-items: center; font-weight: 650; color: #117252; }
+        svg { background: #def5e9; border-radius: 10px; padding: 8px; }
+        h1 { font-size: 26px; line-height: 1.25; margin: 26px 0 20px; }
+        form { display: grid; gap: 16px; }
+        label { font-size: 14px; font-weight: 600; }
+        input, button { font: inherit; width: 100%; border-radius: 9px; padding: 11px 14px; }
+        input { display: block; font: 16px system-ui; margin-top: 6px; border: 1px solid #b8cfc6; }
+        button { background: #076749; color: white; font-weight: 650; border: 0; margin-top: 6px; cursor: pointer; }
+        button:hover { background: #065239; }
+        button:disabled { opacity: .65; cursor: wait; }
+        output { display: block; overflow-wrap: anywhere; white-space: pre-line; font-size: 14px; }
+        output:not(:empty) { margin-top: 20px; padding: 14px; border-radius: 9px; background: #e5f7ec; }
+        output.error { background: #fff0ed; color: #962c1b; }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <svg width="36" height="36" viewBox="0 0 20 20" aria-hidden="true">
+            <path fill="currentColor" d="M7 0h6v7h7v6h-7v7H7v-7H0V7h7z"/>
+        </svg>
+        Nhà thuốc số 1
+    </header>
+    <h1>Thanh toán đơn thuốc</h1>
+    <form id="checkout">
+        <label>Mã thuốc<input type="number" name="medicineId" min="1" value="1" required></label>
+        <label>Số lượng<input type="number" name="quantity" min="1" value="2" required></label>
+        <button>Thanh toán</button>
+    </form>
+    <output id="result" aria-live="polite"></output>
+</main>
+<script>
+    const form = document.querySelector('#checkout');
+    const button = form.querySelector('button');
+    const result = document.querySelector('#result');
+    form.onsubmit = async event => {
+        event.preventDefault();
+        button.disabled = true;
+        result.className = '';
+        result.textContent = 'Đang gửi đơn hàng…';
+        try {
+            const response = await fetch('/api/v1/pharmacy/checkout', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    medicineId: Number(form.elements.medicineId.value),
+                    quantity: Number(form.elements.quantity.value)
+                })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || 'Kiểm tra lại mã thuốc và số lượng.');
+            result.textContent = data.message + '\nMã đơn ' + data.order.orderId
+                + '\nPartition ' + data.partition + ' · Offset ' + data.offset;
+        } catch (error) {
+            result.className = 'error';
+            result.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    };
+</script>
+</body>
+</html>
